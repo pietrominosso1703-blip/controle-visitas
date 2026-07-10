@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Controle de Visitas - Pacientes</title>
+    <style>
+        /* ===== RESET E BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f7ff;
+            color: #1a202c;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fcff 100%);
+            padding: 20px 30px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(43, 108, 176, 0.1);
+            margin-bottom: 30px;
+            border: 1px solid rgba(43, 108, 176, 0.1);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            color: #2b6cb0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header h1 .icon {
+            font-size: 32px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== BOTÕES ===== */
+        .btn-primary {
+            background: linear-gradient(135deg, #2b6cb0 0%, #1a4f8b 100%);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(43, 108, 176, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(43, 108, 176, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .btn-edit {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit:hover {
+            background: #38a169;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: #fc8181;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            background: #e53e3e;
+            transform: scale(1.05);
+        }
+
+        .btn-visit {
+            background: #68d391;
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-visit:hover {
+            background: #48bb78;
+            transform: scale(1.05);
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        /* ===== DASHBOARD ===== */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card-dashboard {
+            background: white;
+            padding: 24px 20px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(43, 108, 176, 0.08);
+        }
+
+        .card-dashboard:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(43, 108, 176, 0.12);
+        }
+
+        .card-dashboard h3 {
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .card-dashboard span {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .status-vencido {
+            color: #e53e3e;
+        }
+
+        .status-proximo {
+            color: #ed8936;
+        }
+
+        .status-dia {
+            color: #48bb78;
+        }
+
+        /* ===== FILTROS E PESQUISA ===== */
+        .filtros {
+            background: white;
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            margin-bottom: 30px;
+            border: 1px solid rgba(43, 108, 176, 0.08);
+        }
+
+        .search-box {
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #2b6cb0;
+            box-shadow: 0 0 0 4px rgba(43, 108, 176, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 20px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .filter-btn:hover {
+            background: #f7fafc;
+            border-color: #2b6cb0;
+        }
+
+        .filter-btn.active {
+            background: #2b6cb0;
+            color: white;
+            border-color: #2b6cb0;
+            box-shadow: 0 4px 15px rgba(43, 108, 176, 0.3);
+        }
+
+        /* ===== TABELA ===== */
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+            padding: 20px;
+            border: 1px solid rgba(43, 108, 176, 0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        th {
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #2d3748;
+            border-bottom: 2px solid #e2e8f0;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f4f8;
+            vertical-align: middle;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        /* ===== STATUS BADGE ===== */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 25px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .status-dia-badge {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-proximo-badge {
+            background: #fefcbf;
+            color: #975a16;
+        }
+
+        .status-atrasado-badge {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        /* ===== AÇÕES ===== */
+        .acoes {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 35px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 30px;
+            cursor: pointer;
+            color: #a0aec0;
+            transition: all 0.3s ease;
+            line-height: 1;
+        }
+
+        .close:hover {
+            color: #2d3748;
+            transform: rotate(90deg);
+        }
+
+        .modal-content h2 {
+            margin-bottom: 24px;
+            color: #2b6cb0;
+            font-size: 24px;
+        }
+
+        /* ===== FORMULÁRIO ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #2b6cb0;
+            box-shadow: 0 0 0 4px rgba(43, 108, 176, 0.1);
+        }
+
+        .form-group input[readonly] {
+            background: #f7fafc;
+            color: #4a5568;
+            cursor: not-allowed;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .form-actions button {
+            flex: 1;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            z-index: 9999;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+        }
+
+        .toast-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .toast-error {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .toast-info {
+            background: #2b6cb0;
+            color: white;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== RESPONSIVO ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            header {
+                flex-direction: column;
+                gap: 16px;
+                align-items: stretch;
+                padding: 16px 20px;
+            }
+            
+            header h1 {
+                font-size: 22px;
+                justify-content: center;
+            }
+            
+            .header-actions {
+                justify-content: center;
+            }
+            
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+            
+            .card-dashboard {
+                padding: 16px;
+            }
+            
+            .card-dashboard span {
+                font-size: 28px;
+            }
+            
+            .modal-content {
+                margin: 10% 15px;
+                padding: 24px 20px;
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+            
+            .filter-btn {
+                font-size: 13px;
+                padding: 6px 14px;
+            }
+            
+            table {
+                font-size: 13px;
+                min-width: 600px;
+            }
+            
+            td, th {
+                padding: 10px 12px;
+            }
+            
+            .acoes {
+                flex-direction: column;
+                gap: 4px;
+            }
+            
+            .btn-edit, .btn-delete, .btn-visit {
+                width: 100%;
+                text-align: center;
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+            
+            .btn-primary {
+                padding: 10px 20px;
+                font-size: 14px;
+                width: 100%;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .card-dashboard span {
+                font-size: 24px;
+            }
+            
+            .modal-content {
+                padding: 20px 16px;
+            }
+            
+            header h1 {
+                font-size: 18px;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #2b6cb0;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1a4f8b;
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+
+        .empty-state .emoji {
+            font-size: 64px;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        /* ===== CONFIRM MODAL ===== */
+        .confirm-modal .modal-content {
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .confirm-modal .confirm-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .confirm-modal .confirm-actions button {
+            padding: 10px 30px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-modal .confirm-actions .btn-confirm {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .confirm-modal .confirm-actions .btn-confirm:hover {
+            background: #c53030;
+        }
+
+        .confirm-modal .confirm-actions .btn-cancel {
+            background: #e2e8f0;
+            color: #2d3748;
+        }
+
+        .confirm-modal .confirm-actions .btn-cancel:hover {
+            background: #cbd5e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ===== HEADER ===== -->
+        <header>
+            <h1><span class="icon">🏥</span> Controle de Visitas</h1>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="exportarDados()">📤 Exportar</button>
+                <button class="btn-secondary" onclick="importarDados()">📥 Importar</button>
+                <button id="btnNovoPaciente" class="btn-primary">➕ Novo Paciente</button>
+            </div>
+        </header>
+
+        <!-- ===== DASHBOARD ===== -->
+        <section class="dashboard">
+            <div class="card-dashboard">
+                <h3>📊 Total de Pacientes</h3>
+                <span id="totalPacientes">0</span>
+            </div>
+            <div class="card-dashboard">
+                <h3>🔴 Visitas Vencidas</h3>
+                <span id="visitasVencidas" class="status-vencido">0</span>
+            </div>
+            <div class="card-dashboard">
+                <h3>🟡 Próximos 30 Dias</h3>
+                <span id="visitasProximas" class="status-proximo">0</span>
+            </div>
+            <div class="card-dashboard">
+                <h3>🟢 Pacientes em Dia</h3>
+                <span id="pacientesEmDia" class="status-dia">0</span>
+            </div>
+        </section>
+
+        <!-- ===== FILTROS E PESQUISA ===== -->
+        <section class="filtros">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Pesquisar paciente por nome...">
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="todos">📋 Todos</button>
+                <button class="filter-btn" data-filter="dia">🟢 Em Dia</button>
+                <button class="filter-btn" data-filter="proximo">🟡 Próximos</button>
+                <button class="filter-btn" data-filter="atrasado">🔴 Atrasados</button>
+            </div>
+        </section>
+
+        <!-- ===== LISTA DE PACIENTES ===== -->
+        <section class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Última Visita</th>
+                        <th>Periodicidade</th>
+                        <th>Próxima Visita</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="pacientesTableBody">
+                    <!-- Os pacientes serão inseridos aqui pelo JavaScript -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <!-- ===== MODAL PACIENTE ===== -->
+    <div id="modalPaciente" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2 id="modalTitle">📝 Novo Paciente</h2>
+            <form id="formPaciente">
+                <input type="hidden" id="pacienteId">
+                
+                <div class="form-group">
+                    <label for="nome">Nome do Paciente *</label>
+                    <input type="text" id="nome" required placeholder="Digite o nome completo">
+                </div>
+                
+                <div class="form-group">
+                    <label for="telefone">📱 Telefone</label>
+                    <input type="tel" id="telefone" placeholder="(00) 00000-0000">
+                </div>
+                
+                <div class="form-group">
+                    <label for="observacoes">📝 Observações</label>
+                    <textarea id="observacoes" rows="3" placeholder="Observações adicionais"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="ultimaVisita">📅 Data da Última Visita *</label>
+                    <input type="date" id="ultimaVisita" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="periodicidade">⏰ Periodicidade *</label>
+                    <select id="periodicidade" required>
+                        <option value="6">A cada 6 meses</option>
+                        <option value="12">A cada 1 ano</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="proximaVisita">📅 Próxima Visita (Automático)</label>
+                    <input type="date" id="proximaVisita" readonly>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">💾 Salvar</button>
+                    <button type="button" class="btn-secondary" onclick="fecharModalPaciente()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL VISITA ===== -->
+    <div id="modalVisita" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>📅 Registrar Nova Visita</h2>
+            <form id="formVisita">
+                <input type="hidden" id="visitaPacienteId">
+                
+                <div class="form-group">
+                    <label>👤 Paciente</label>
+                    <p id="visitaPacienteNome" style="font-weight: bold; font-size: 18px; color: #2b6cb0;"></p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="novaDataVisita">📅 Data da Visita *</label>
+                    <input type="date" id="novaDataVisita" required>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">✅ Registrar Visita</button>
+                    <button type="button" class="btn-secondary" onclick="fecharModalVisita()">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== MODAL CONFIRMAÇÃO ===== -->
+    <div id="modalConfirm" class="modal confirm-modal">
+        <div class="modal-content">
+            <h2 id="confirmTitle">⚠️ Confirmar</h2>
+            <p id="confirmMessage" style="margin: 20px 0; font-size: 16px; color: #4a5568;"></p>
+            <div class="confirm-actions">
+                <button class="btn-confirm" id="confirmYes">Sim</button>
+                <button class="btn-cancel" id="confirmNo">Não</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== INPUT PARA IMPORTAR ===== -->
+    <input type="file" id="fileInput" accept=".json" style="display: none;" onchange="processarImportacao(event)">
+
+    <script>
+        // ============================================
+        // SISTEMA COMPLETO - USANDO LOCALSTORAGE
+        // ============================================
+        // NÃO PRECISA DE FIREBASE! Tudo salvo no navegador
+        // ============================================
+
+        // ============================================
+        // VARIÁVEIS GLOBAIS
+        // ============================================
+
+        let pacientes = [];
+        let filtroAtual = 'todos';
+        let termoPesquisa = '';
+        let confirmCallback = null;
+
+        // ============================================
+        // DOM ELEMENTS
+        // ============================================
+
+        const pacientesTableBody = document.getElementById('pacientesTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const modalPaciente = document.getElementById('modalPaciente');
+        const modalVisita = document.getElementById('modalVisita');
+        const modalConfirm = document.getElementById('modalConfirm');
+        const formPaciente = document.getElementById('formPaciente');
+        const formVisita = document.getElementById('formVisita');
+        const btnNovoPaciente = document.getElementById('btnNovoPaciente');
+        const closeButtons = document.querySelectorAll('.close');
+
+        const totalPacientes = document.getElementById('totalPacientes');
+        const visitasVencidas = document.getElementById('visitasVencidas');
+        const visitasProximas = document.getElementById('visitasProximas');
+        const pacientesEmDia = document.getElementById('pacientesEmDia');
+
+        // ============================================
+        // FUNÇÕES DE BANCO DE DADOS (LocalStorage)
+        // ============================================
+
+        function salvarPacientes() {
+            try {
+                localStorage.setItem('pacientes', JSON.stringify(pacientes));
+            } catch (error) {
+                console.error('Erro ao salvar:', error);
+                mostrarToast('Erro ao salvar dados!', 'error');
+            }
+        }
+
+        function carregarPacientes() {
+            try {
+                const dados = localStorage.getItem('pacientes');
+                if (dados) {
+                    pacientes = JSON.parse(dados);
+                    // Garantir que todos os pacientes tenham os campos necessários
+                    pacientes = pacientes.filter(p => p.nome && p.ultimaVisita);
+                } else {
+                    // Dados iniciais de exemplo
+                    pacientes = [
+                        {
+                            id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+                            nome: 'Ana Silva',
+                            telefone: '(11) 98765-4321',
+                            observacoes: 'Paciente com hipertensão',
+                            ultimaVisita: '2026-01-15',
+                            periodicidade: '6',
+                            proximaVisita: '2026-07-15'
+                        },
+                        {
+                            id: Date.now().toString(36) + Math.random().toString(36).substr(2, 5),
+                            nome: 'Carlos Santos',
+                            telefone: '(11) 91234-5678',
+                            observacoes: 'Paciente diabético',
+                            ultimaVisita: '2026-06-10',
+                            periodicidade: '12',
+                            proximaVisita: '2027-06-10'
+                        }
+                    ];
+                    salvarPacientes();
+                }
+                atualizarLista();
+                atualizarDashboard();
+            } catch (error) {
+                console.error('Erro ao carregar:', error);
+                mostrarToast('Erro ao carregar dados!', 'error');
+                pacientes = [];
+            }
+        }
+
+        // ============================================
+        // FUNÇÕES PRINCIPAIS
+        // ============================================
+
+        function calcularProximaVisita(ultimaVisita, periodicidade) {
+            if (!ultimaVisita) return null;
+            const data = new Date(ultimaVisita);
+            data.setMonth(data.getMonth() + parseInt(periodicidade));
+            return data.toISOString().split('T')[0];
+        }
+
+        function calcularStatus(proximaVisita) {
+            if (!proximaVisita) return 'indefinido';
+            
+            const hoje = new Date();
+            hoje.setHours(0, 0, 0, 0);
+            const dataProxima = new Date(proximaVisita);
+            dataProxima.setHours(0, 0, 0, 0);
+            
+            const diffDias = Math.ceil((dataProxima - hoje) / (1000 * 60 * 60 * 24));
+            
+            if (diffDias < 0) return 'atrasado';
+            if (diffDias <= 30) return 'proximo';
+            return 'dia';
+        }
+
+        function getStatusInfo(status) {
+            const map = {
+                'dia': { texto: '🟢 Em dia', classe: 'status-dia-badge' },
+                'proximo': { texto: '🟡 Próximo', classe: 'status-proximo-badge' },
+                'atrasado': { texto: '🔴 Atrasado', classe: 'status-atrasado-badge' },
+                'indefinido': { texto: '⬜ Indefinido', classe: '' }
+            };
+            return map[status] || map['indefinido'];
+        }
+
+        function formatarData(data) {
+            if (!data) return '-';
+            const partes = data.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        function getPeriodicidadeTexto(valor) {
+            return valor === '6' ? '6 meses' : '1 ano';
+        }
+
+        function gerarId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+        }
+
+        // ============================================
+        // LISTAGEM E FILTROS
+        // ============================================
+
+        function filtrarPacientes() {
+            let filtrados = pacientes;
+            
+            if (filtroAtual !== 'todos') {
+                filtrados = filtrados.filter(p => {
+                    const status = calcularStatus(p.proximaVisita);
+                    if (filtroAtual === 'dia') return status === 'dia';
+                    if (filtroAtual === 'proximo') return status === 'proximo';
+                    if (filtroAtual === 'atrasado') return status === 'atrasado';
+                    return true;
+                });
+            }
+            
+            if (termoPesquisa.trim()) {
+                const termo = termoPesquisa.toLowerCase().trim();
+                filtrados = filtrados.filter(p => 
+                    p.nome.toLowerCase().includes(termo)
+                );
+            }
+            
+            return filtrados;
+        }
+
+        function atualizarLista() {
+            const filtrados = filtrarPacientes();
+            
+            if (filtrados.length === 0) {
+                pacientesTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <span class="emoji">📭</span>
+                                <h3>Nenhum paciente encontrado</h3>
+                                <p>Clique em "Novo Paciente" para começar</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            filtrados.forEach(paciente => {
+                const status = calcularStatus(paciente.proximaVisita);
+                const statusInfo = getStatusInfo(status);
+                const proximaVisitaFormatada = formatarData(paciente.proximaVisita);
+                const ultimaVisitaFormatada = formatarData(paciente.ultimaVisita);
+                const periodicidadeTexto = getPeriodicidadeTexto(paciente.periodicidade);
+                
+                html += `
+                    <tr>
+                        <td><strong>${escapeHtml(paciente.nome)}</strong></td>
+                        <td>${ultimaVisitaFormatada}</td>
+                        <td>${periodicidadeTexto}</td>
+                        <td>${proximaVisitaFormatada}</td>
+                        <td><span class="status-badge ${statusInfo.classe}">${statusInfo.texto}</span></td>
+                        <td>
+                            <div class="acoes">
+                                <button class="btn-visit" onclick="abrirModalVisita('${paciente.id}')">📅 Visita</button>
+                                <button class="btn-edit" onclick="editarPaciente('${paciente.id}')">✏️</button>
+                                <button class="btn-delete" onclick="confirmarExcluir('${paciente.id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            pacientesTableBody.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================
+        // DASHBOARD
+        // ============================================
+
+        function atualizarDashboard() {
+            const total = pacientes.length;
+            let vencidos = 0;
+            let proximos = 0;
+            let emDia = 0;
+            
+            pacientes.forEach(p => {
+                const status = calcularStatus(p.proximaVisita);
+                if (status === 'atrasado') vencidos++;
+                else if (status === 'proximo') proximos++;
+                else if (status === 'dia') emDia++;
+            });
+            
+            totalPacientes.textContent = total;
+            visitasVencidas.textContent = vencidos;
+            visitasProximas.textContent = proximos;
+            pacientesEmDia.textContent = emDia;
+        }
+
+        // ============================================
+        // CRUD OPERATIONS
+        // ============================================
+
+        function adicionarPaciente(dados) {
+            const novoPaciente = {
+                id: gerarId(),
+                nome: dados.nome,
+                telefone: dados.telefone || '',
+                observacoes: dados.observacoes || '',
+                ultimaVisita: dados.ultimaVisita,
+                periodicidade: dados.periodicidade,
+                proximaVisita: calcularProximaVisita(dados.ultimaVisita, dados.periodicidade)
+            };
+            pacientes.push(novoPaciente);
+            salvarPacientes();
+            atualizarLista();
+            atualizarDashboard();
+            fecharModalPaciente();
+            mostrarToast('✅ Paciente adicionado com sucesso!', 'success');
+        }
+
+        function editarPaciente(id) {
+            const paciente = pacientes.find(p => p.id === id);
+            if (!paciente) {
+                mostrarToast('Paciente não encontrado!', 'error');
+                return;
+            }
+            
+            document.getElementById('modalTitle').textContent = '✏️ Editar Paciente';
+            document.getElementById('pacienteId').value = paciente.id;
+            document.getElementById('nome').value = paciente.nome;
+            document.getElementById('telefone').value = paciente.telefone || '';
+            document.getElementById('observacoes').value = paciente.observacoes || '';
+            document.getElementById('ultimaVisita').value = paciente.ultimaVisita;
+            document.getElementById('periodicidade').value = paciente.periodicidade;
+            document.getElementById('proximaVisita').value = paciente.proximaVisita || '';
+            
+            modalPaciente.style.display = 'block';
+        }
+
+        function atualizarPaciente(id, dados) {
+            const index = pacientes.findIndex(p => p.id === id);
+            if (index === -1) {
+                mostrarToast('Paciente não encontrado!', 'error');
+                return;
+            }
+            
+            pacientes[index] = {
+                ...pacientes[index],
+                nome: dados.nome,
+                telefone: dados.telefone || '',
+                observacoes: dados.observacoes || '',
+                ultimaVisita: dados.ultimaVisita,
+                periodicidade: dados.periodicidade,
+                proximaVisita: calcularProximaVisita(dados.ultimaVisita, dados.periodicidade)
+            };
+            
+            salvarPacientes();
+            atualizarLista();
+            atualizarDashboard();
+            fecharModalPaciente();
+            mostrarToast('✅ Paciente atualizado com sucesso!', 'success');
+        }
+
+        function confirmarExcluir(id) {
+            const paciente = pacientes.find(p => p.id === id);
+            if (!paciente) return;
+            
+            mostrarConfirmacao(
+                `⚠️ Excluir paciente`,
+                `Tem certeza que deseja excluir <strong>${escapeHtml(paciente.nome)}</strong>?<br><br>Esta ação não pode ser desfeita.`,
+                () => excluirPaciente(id)
+            );
+        }
+
+        function excluirPaciente(id) {
+            pacientes = pacientes.filter(p => p.id !== id);
+            salvarPacientes();
+            atualizarLista();
+            atualizarDashboard();
+            mostrarToast('🗑️ Paciente excluído com sucesso!', 'info');
+        }
+
+        function registrarVisita(id, novaData) {
+            const index = pacientes.findIndex(p => p.id === id);
+            if (index === -1) {
+                mostrarToast('Paciente não encontrado!', 'error');
+                return;
+            }
+            
+            pacientes[index].ultimaVisita = novaData;
+            pacientes[index].proximaVisita = calcularProximaVisita(novaData, pacientes[index].periodicidade);
+            
+            salvarPacientes();
+            atualizarLista();
+            atualizarDashboard();
+            fecharModalVisita();
+            mostrarToast('✅ Visita registrada com sucesso!', 'success');
+        }
+
+        // ============================================
+        // MODAIS
+        // ============================================
+
+        function abrirModalVisita(id) {
+            const paciente = pacientes.find(p => p.id === id);
+            if (!paciente) {
+                mostrarToast('Paciente não encontrado!', 'error');
+                return;
+            }
+            
+            document.getElementById('visitaPacienteId').value = id;
+            document.getElementById('visitaPacienteNome').textContent = paciente.nome;
+            document.getElementById('novaDataVisita').value = '';
+            document.getElementById('novaDataVisita').max = new Date().toISOString().split('T')[0];
+            
+            modalVisita.style.display = 'block';
+        }
+
+        function fecharModalPaciente() {
+            modalPaciente.style.display = 'none';
+            formPaciente.reset();
+            document.getElementById('pacienteId').value = '';
+            document.getElementById('modalTitle').textContent = '📝 Novo Paciente';
+        }
+
+        function fecharModalVisita() {
+            modalVisita.style.display = 'none';
+            formVisita.reset();
+        }
+
+        function fecharModalConfirm() {
+            modalConfirm.style.display = 'none';
+            confirmCallback = null;
+        }
+
+        function mostrarConfirmacao(titulo, mensagem, callback) {
+            document.getElementById('confirmTitle').textContent = titulo;
+            document.getElementById('confirmMessage').innerHTML = mensagem;
+            confirmCallback = callback;
+            modalConfirm.style.display = 'block';
+        }
+
+        // ============================================
+        // TOAST
+        // ============================================
+
+        function mostrarToast(mensagem, tipo = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${tipo}`;
+            toast.textContent = mensagem;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(20px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ============================================
+        // EXPORTAR / IMPORTAR
+        // ============================================
+
+        function exportarDados() {
+            if (pacientes.length === 0) {
+                mostrarToast('Não há dados para exportar!', 'error');
+                return;
+            }
+            
+            const dados = JSON.stringify(pacientes, null, 2);
+            const blob = new Blob([dados], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pacientes_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            mostrarToast('📤 Dados exportados com sucesso!', 'success');
+        }
+
+        function importarDados() {
+            document.getElementById('fileInput').click();
+        }
+
+        function processarImportacao(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    if (!Array.isArray(dados)) {
+                        mostrarToast('Arquivo inválido!', 'error');
+                        return;
+                    }
+                    
+                    mostrarConfirmacao(
+                        '📥 Importar Dados',
+                        `Deseja importar ${dados.length} pacientes?<br><br>Isso substituirá todos os dados atuais.`,
+                        () => {
+                            pacientes = dados;
+                            salvarPacientes();
+                            atualizarLista();
+                            atualizarDashboard();
+                            mostrarToast('📥 Dados importados com sucesso!', 'success');
+                        }
+                    );
+                } catch (error) {
+                    mostrarToast('Erro ao ler o arquivo!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+
+        formPaciente.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('pacienteId').value;
+            const dados = {
+                nome: document.getElementById('nome').value.trim(),
+                telefone: document.getElementById('telefone').value.trim(),
+                observacoes: document.getElementById('observacoes').value.trim(),
+                ultimaVisita: document.getElementById('ultimaVisita').value,
+                periodicidade: document.getElementById('periodicidade').value
+            };
+            
+            if (!dados.nome || !dados.ultimaVisita) {
+                mostrarToast('⚠️ Nome e data da última visita são obrigatórios!', 'error');
+                return;
+            }
+            
+            if (id) {
+                atualizarPaciente(id, dados);
+            } else {
+                adicionarPaciente(dados);
+            }
+        });
+
+        formVisita.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const id = document.getElementById('visitaPacienteId').value;
+            const novaData = document.getElementById('novaDataVisita').value;
+            
+            if (!novaData) {
+                mostrarToast('⚠️ Selecione a data da visita!', 'error');
+                return;
+            }
+            
+            registrarVisita(id, novaData);
+        });
+
+        btnNovoPaciente.addEventListener('click', () => {
+            document.getElementById('modalTitle').textContent = '📝 Novo Paciente';
+            document.getElementById('pacienteId').value = '';
+            formPaciente.reset();
+            document.getElementById('proximaVisita').value = '';
+            modalPaciente.style.display = 'block';
+        });
+
+        document.getElementById('confirmYes').addEventListener('click', () => {
+            if (confirmCallback) {
+                confirmCallback();
+            }
+            fecharModalConfirm();
+        });
+
+        document.getElementById('confirmNo').addEventListener('click', fecharModalConfirm);
+
+        closeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                fecharModalPaciente();
+                fecharModalVisita();
+                fecharModalConfirm();
+            });
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modalPaciente) fecharModalPaciente();
+            if (e.target === modalVisita) fecharModalVisita();
+            if (e.target === modalConfirm) fecharModalConfirm();
+        });
+
+        document.getElementById('ultimaVisita').addEventListener('change', function() {
+            const ultimaVisita = this.value;
+            const periodicidade = document.getElementById('periodicidade').value;
+            if (ultimaVisita && periodicidade) {
+                const proxima = calcularProximaVisita(ultimaVisita, periodicidade);
+                document.getElementById('proximaVisita').value = proxima || '';
+            }
+        });
+
+        document.getElementById('periodicidade').addEventListener('change', function() {
+            const ultimaVisita = document.getElementById('ultimaVisita').value;
+            const periodicidade = this.value;
+            if (ultimaVisita && periodicidade) {
+                const proxima = calcularProximaVisita(ultimaVisita, periodicidade);
+                document.getElementById('proximaVisita').value = proxima || '';
+            }
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            termoPesquisa = e.target.value;
+            atualizarLista();
+        });
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                filtroAtual = btn.dataset.filter;
+                atualizarLista();
+            });
+        });
+
+        // Fechar modais com ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                fecharModalPaciente();
+                fecharModalVisita();
+                fecharModalConfirm();
+            }
+        });
+
+        // ============================================
+        // INICIALIZAÇÃO
+        // ============================================
+
+        // Carregar pacientes
+        carregarPacientes();
+
+        console.log('🏥 Sistema de Controle de Visitas');
+        console.log('📊 Pacientes carregados:', pacientes.length);
+        console.log('💾 Dados salvos no LocalStorage');
+        console.log('📤 Use Exportar/Importar para fazer backup');
+    </script>
+</body>
+</html>
